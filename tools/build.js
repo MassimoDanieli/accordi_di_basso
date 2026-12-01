@@ -3,7 +3,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const scripts = ['pieces', 'core', 'storage', 'reader', 'transcriber', 'separator', 'rhythm', 'chords', 'sheet', 'pitch', 'app']
+const scripts = ['pieces', 'core', 'copy', 'storage', 'reader', 'transcriber', 'separator', 'rhythm', 'chords', 'sheet', 'pitch',
+  'listening', 'analysis', 'arrangement', 'tablature', 'fretboard', 'sound', 'editing', 'microphone', 'exporting', 'importer', 'app']
   .map(name => readFileSync(join(root, 'src', `${name}.js`), 'utf8'));
 const bundle = scripts.join('\n\n');
 writeFileSync(join(root, 'assets', 'app.bundle.js'), bundle);

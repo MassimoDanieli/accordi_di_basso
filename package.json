@@ -14,7 +14,7 @@
     "build": "node tools/build.js",
     "release": "node tools/release.js",
     "check:release": "node tools/check-release.js",
-    "test": "node test/smoke.test.js"
+    "test": "node test/smoke.test.js && node test/storage.test.js"
   },
   "license": "GPL-3.0-or-later"
 }

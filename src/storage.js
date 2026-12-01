@@ -31,13 +31,48 @@
     return promise;
   }
 
+  /**
+   * A track that is kept only in memory for this visit, because the device would not store it.
+   * reason: 'full' when the browser's space is used up, 'unavailable' when there is no database
+   * to write to, 'failed' for anything else.
+   */
+  function notSaved(reason, track, cause) {
+    const error = new Error('NOT_SAVED');
+    error.reason = reason;
+    error.track = track;
+    if (cause) error.cause = cause;
+    return error;
+  }
+
+  const isQuota = error => error?.name === 'QuotaExceededError'
+    || error?.code === 22 || error?.code === 1014 || error?.name === 'NS_ERROR_DOM_QUOTA_REACHED';
+
+  /** Whether tracks outlive the page: false where there is no IndexedDB at all (tests, old browsers). */
+  const durable = () => typeof indexedDB !== 'undefined';
+
+  /**
+   * Stores a track. Resolves with the stored copy; rejects with an Error 'NOT_SAVED' (see
+   * notSaved) when the device refused it, so that the page can say so instead of letting the
+   * track vanish at the next visit. The copy stays in memory either way.
+   */
   async function save(track) {
     const copy = typeof structuredClone === 'function' ? structuredClone(track) : track;
     memory.set(copy.id, copy);
+    if (!durable()) return copy;
     const db = await database();
-    if (!db) return copy;
-    try { await result(db.transaction(STORE, 'readwrite').objectStore(STORE).put(copy)); }
-    catch (error) { return copy; }
+    if (!db) throw notSaved('unavailable', copy);
+    try {
+      const transaction = db.transaction(STORE, 'readwrite');
+      transaction.objectStore(STORE).put(copy);
+      // put() succeeding is not enough: a full disk is reported when the transaction commits.
+      await new Promise((resolve, reject) => {
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error || new Error('AbortError'));
+      });
+    } catch (error) {
+      throw notSaved(isQuota(error) ? 'full' : 'failed', copy, error);
+    }
     return copy;
   }
 
@@ -80,5 +115,5 @@
     catch (error) { return { usage: 0, quota: 0 }; }
   }
 
-  root.ManicoStorage = { save, get, list, remove, persist, estimate };
+  root.ManicoStorage = { save, get, list, remove, persist, estimate, durable };
 })(globalThis);
