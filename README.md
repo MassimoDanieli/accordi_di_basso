@@ -115,6 +115,24 @@ npm run release
 npm run check:release
 ```
 
+Il codice della pagina è diviso per argomento in `src/`, e `tools/build.js` lo unisce in `assets/app.bundle.js` e in `dist/manico.html`. `src/app.js` tiene lo stato, le viste e i comandi; le altre parti ricevono da lui quello che condividono con `create()`:
+
+| File | Cosa fa |
+| --- | --- |
+| `copy.js` | i testi dell'interfaccia in italiano e inglese |
+| `listening.js` | l'ascolto: brano, senza basso, solo basso, tonalità, registrazioni dei brani inclusi |
+| `analysis.js` | le letture che si aggiornano all'apertura: note, beat, accordi |
+| `arrangement.js` | battute e beat sotto il cursore, modifiche ad accordi, sezioni e tempo, salvataggio delle modifiche |
+| `tablature.js` | la tablatura sopra il manico |
+| `fretboard.js` | il manico e la nota da suonare |
+| `sound.js` | note sintetizzate, metronomo e battuta di attacco |
+| `editing.js` | correzioni alle note, loop e velocità |
+| `microphone.js` | "Suona con me": ascolto del microfono e punteggio |
+| `exporting.js` | TAB, MIDI, PDF, MusicXML e progetto |
+| `importer.js` | importazione di uno o più brani, separazione e trascrizione |
+
+Se il browser rifiuta di salvare un brano (spazio esaurito, navigazione privata) `ManicoStorage.save()` lo segnala con un errore `NOT_SAVED` e lo studio lo dice, invece di lasciar sparire il brano alla visita successiva.
+
 Per provare in locale la separazione del basso (scarica circa 100 MB da npm, una volta):
 
 ```bash
